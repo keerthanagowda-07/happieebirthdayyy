@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Vivechan! 🎂</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold:    #FFB347;
+    --rose:    #FF6B6B;
+    --peach:   #FFCBA4;
+    --maroon:  #7B2D8B;
+    --deep:    #1C0A2E;
+    --card-bg: rgba(255,179,71,.08);
+  }
+
+  body {
+    background: var(--deep);
+    font-family: 'Nunito', sans-serif;
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* gradient sky */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(123,45,139,.55) 0%, transparent 65%),
+                radial-gradient(ellipse at 80% 100%, rgba(255,107,107,.25) 0%, transparent 60%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* ── Stars ── */
+  #stars-canvas {
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+  }
+
+  /* ── Music panel ── */
+  #music-panel {
+    position:fixed; top:16px; right:16px; z-index:100;
+    display:flex; flex-direction:column; align-items:flex-end; gap:8px;
+  }
+  #music-btn {
+    background: linear-gradient(135deg, var(--gold), var(--rose));
+    border:none; border-radius:50px;
+    padding:10px 20px; color:#1C0A2E;
+    font-family:'Nunito',sans-serif; font-weight:800; font-size:14px;
+    cursor:pointer; box-shadow:0 4px 20px rgba(255,179,71,.5);
+    transition:transform .2s, box-shadow .2s;
+    display:flex; align-items:center; gap:8px;
+  }
+  #music-btn:hover { transform:scale(1.07); box-shadow:0 6px 28px rgba(255,179,71,.7); }
+  #music-icon { font-size:18px; }
+  #music-btn.playing #music-icon { animation:spin 2s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  #music-status {
+    font-size:11px;
+    color:rgba(255,203,164,.7);
+    text-align:right;
+    padding-right:4px;
+    min-height:16px;
+  }
+
+  /* ── Hero ── */
+  #hero {
+    position:relative; z-index:1;
+    min-height:100vh;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    text-align:center; padding:60px 20px 40px;
+  }
+
+  .cake-wrap {
+    font-size:100px; line-height:1;
+    cursor:pointer; user-select:none;
+    filter:drop-shadow(0 0 28px rgba(255,179,71,.7));
+    animation:float 3s ease-in-out infinite;
+    transition:transform .15s;
+  }
+  .cake-wrap:active { transform:scale(.9); }
+  @keyframes float {
+    0%,100% { transform:translateY(0); }
+    50%      { transform:translateY(-14px); }
+  }
+
+  h1 {
+    font-family:'Pacifico',cursive;
+    font-size:clamp(2.4rem,8vw,5rem);
+    background:linear-gradient(90deg, var(--gold), var(--peach), var(--rose));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text;
+    line-height:1.2; margin:24px 0 10px;
+  }
+
+  .subtitle {
+    font-size:clamp(1rem,3vw,1.4rem);
+    color:rgba(255,203,164,.8); font-weight:600;
+    margin-bottom:10px;
+  }
+
+  .kannada-sub {
+    font-size:clamp(.85rem,2.5vw,1.1rem);
+    color:rgba(255,179,71,.65);
+    letter-spacing:.04em;
+  }
+
+  /* ── Divider ── */
+  .divider {
+    position:relative; z-index:1;
+    text-align:center; padding:0 20px;
+    margin:0 auto;
+  }
+  .divider span {
+    font-size:1.6rem;
+    opacity:.35;
+    letter-spacing:.5rem;
+  }
+
+  /* ── Wish cards ── */
+  #wishes {
+    position:relative; z-index:1;
+    padding:60px 20px 20px;
+    max-width:720px; margin:0 auto;
+  }
+
+  #wishes h2 {
+    font-family:'Pacifico',cursive;
+    font-size:clamp(1.5rem,5vw,2.4rem);
+    color:var(--gold);
+    text-align:center; margin-bottom:36px;
+  }
+
+  .card-track { position:relative; height:220px; }
+
+  .wish-card {
+    position:absolute; inset:0;
+    background:var(--card-bg);
+    border:1.5px solid rgba(255,179,71,.2);
+    border-radius:22px;
+    padding:32px 36px;
+    font-size:clamp(.95rem,2.5vw,1.15rem);
+    line-height:1.8;
+    display:flex; align-items:center; justify-content:center;
+    text-align:center;
+    color:rgba(255,255,255,.92);
+    opacity:0; transform:translateX(60px);
+    transition:opacity .5s, transform .5s;
+    pointer-events:none;
+  }
+  .wish-card.active {
+    opacity:1; transform:translateX(0);
+    pointer-events:auto;
+  }
+
+  .wish-nav {
+    display:flex; justify-content:center;
+    gap:12px; margin-top:24px;
+  }
+  .wish-dot {
+    width:10px; height:10px; border-radius:50%;
+    background:rgba(255,255,255,.2);
+    cursor:pointer; border:none;
+    transition:background .3s, transform .3s;
+  }
+  .wish-dot.active { background:var(--gold); transform:scale(1.35); }
+
+  /* ── Message ── */
+  #message-section {
+    position:relative; z-index:1;
+    padding:60px 20px 110px;
+    max-width:580px; margin:0 auto;
+    text-align:center;
+  }
+
+  #message-section h2 {
+    font-family:'Pacifico',cursive;
+    font-size:clamp(1.5rem,5vw,2.2rem);
+    color:var(--rose);
+    margin-bottom:28px;
+  }
+
+  .message-box {
+    background:linear-gradient(135deg, rgba(255,179,71,.12), rgba(255,107,107,.12));
+    border:1.5px solid rgba(255,179,71,.3);
+    border-radius:24px;
+    padding:40px 36px;
+  }
+  .message-box p {
+    font-size:clamp(1.05rem,3vw,1.3rem);
+    line-height:1.9;
+    color:rgba(255,255,255,.9);
+  }
+  .message-box .sign {
+    margin-top:28px;
+    font-family:'Pacifico',cursive;
+    font-size:1.4rem;
+    color:var(--gold);
+  }
+
+  /* ── Balloon button ── */
+  #blow-btn {
+    margin:36px auto 0; display:block;
+    background:linear-gradient(135deg,var(--gold),var(--rose));
+    border:none; border-radius:50px;
+    padding:15px 40px;
+    font-family:'Nunito',sans-serif; font-weight:800; font-size:1.1rem;
+    color:#1C0A2E; cursor:pointer;
+    box-shadow:0 6px 28px rgba(255,107,107,.45);
+    transition:transform .2s, box-shadow .2s;
+  }
+  #blow-btn:hover { transform:scale(1.06); box-shadow:0 8px 36px rgba(255,107,107,.65); }
+
+  /* ── Confetti canvas ── */
+  #confetti-canvas {
+    position:fixed; inset:0; z-index:200; pointer-events:none;
+  }
+
+  /* ── Balloons ── */
+  .balloon {
+    position:fixed; bottom:-120px;
+    font-size:52px;
+    animation:riseUp linear forwards;
+    z-index:150; pointer-events:none; user-select:none;
+  }
+  @keyframes riseUp {
+    0%   { bottom:-120px; opacity:1; }
+    90%  { opacity:1; }
+    100% { bottom:110vh; opacity:0; }
+  }
+
+  @media (prefers-reduced-motion:reduce) {
+    .cake-wrap,.balloon { animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+<canvas id="confetti-canvas"></canvas>
+
+
+
+<!-- 🎂 Hero -->
+<section id="hero">
+  <div class="cake-wrap" id="cake" onclick="burstConfetti()" title="Click me!">🎂</div>
+  <h1>Happy Birthday<br>Vivechan! 🎉</h1>
+  <p class="subtitle">Wishing you all the love in the world 💛</p>
+  <p class="kannada-sub">Huttidha habba shubhashayagalu ✨</p>
+</section>
+
+<div class="divider"><span>✦ ✦ ✦</span></div>
+
+<!-- 💌 Wish cards -->
+<section id="wishes">
+  <h2>For You, With Love 💌</h2>
+  <div class="card-track" id="card-track"></div>
+  <div class="wish-nav" id="wish-nav"></div>
+</section>
+
+<div class="divider"><span>✦ ✦ ✦</span></div>
+
+<!-- 📝 Personal message -->
+<section id="message-section">
+  <h2>From the Heart 💛</h2>
+  <div class="message-box">
+    <p>I love you soooo muchhh 😚</p>
+    <p class="sign">— Always 💛</p>
+  </div>
+  <button id="blow-btn" onclick="sendBalloons()">🎈 Release Balloons!</button>
+</section>
+
+<script>
+/* ══ STARS ══ */
+(function(){
+  const c=document.getElementById('stars-canvas'),ctx=c.getContext('2d');
+  let stars=[];
+  function resize(){c.width=innerWidth;c.height=innerHeight;}
+  function init(){stars=Array.from({length:180},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.6+.3,a:Math.random(),sp:Math.random()*.009+.003}));}
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    stars.forEach(s=>{
+      s.a+=s.sp;
+      ctx.globalAlpha=.35+.65*Math.abs(Math.sin(s.a));
+      ctx.fillStyle='#FFE4B5';
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
+    });
+    ctx.globalAlpha=1;
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',()=>{resize();init();});
+  resize();init();draw();
+})();
+
+/* ══ MUSIC — Ninna Snehadinda melody (Web Audio) ══ */
+let audioCtx = null;
+let musicPlaying = false;
+let schedulerTimer = null;
+let nextNoteTime = 0;
+let noteIndex = 0;
+
+// Ninna Snehadinda opening melody (solfege mapped to Hz, key of C)
+// Notes: C D E F G A B C5  (indices 0-7), R = rest (-1)
+const C4=261.63,D4=293.66,E4=329.63,F4=349.23,G4=392,A4=440,B4=493.88,
+      C5=523.25,D5=587.33,E5=659.25,F5=698.46,G5=783.99,A5=880,B5=987.77,
+      R=0;
+
+// Melody + duration pairs [freq, beats]  (1 beat = 0.38s)
+const SONG = [
+  // "Ninna snehadinda" phrase
+  [E4,1],[G4,1],[A4,2],[G4,1],[E4,1],
+  [D4,2],[E4,1],[D4,1],
+  [C4,3],[R,1],
+  // "Naanu bandeney" phrase
+  [E4,1],[G4,1],[A4,1],[C5,1],[B4,1],[A4,1],
+  [G4,2],[E4,1],[G4,1],
+  [A4,3],[R,1],
+  // "Prema rasa" phrase
+  [C5,1],[B4,1],[A4,1],[G4,1],[E4,2],
+  [D4,1],[E4,1],[F4,2],
+  [E4,4],
+  [R,2],
+  // repeat loop
+  [G4,1],[A4,1],[C5,1],[A4,1],[G4,2],
+  [E4,1],[D4,1],[E4,2],
+  [D4,4],[R,1],
+  [E4,1],[G4,1],[A4,2],[G4,1],[E4,1],
+  [D4,2],[C4,3],[R,1],
+];
+
+const BEAT = 0.38; // seconds per beat
+
+function scheduleNote(freq, duration, when) {
+  if (!freq) return; // rest
+  const osc = audioCtx.createOscillator();
+  const gainNode = audioCtx.createGain();
+  const dur = duration * BEAT;
+
+  // warm flute-like tone
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, when);
+
+  gainNode.gain.setValueAtTime(0, when);
+  gainNode.gain.linearRampToValueAtTime(0.22, when + 0.03);
+  gainNode.gain.setValueAtTime(0.18, when + dur * 0.6);
+  gainNode.gain.linearRampToValueAtTime(0, when + dur - 0.03);
+
+  // add a subtle 2nd harmonic for richness
+  const osc2 = audioCtx.createOscillator();
+  const g2 = audioCtx.createGain();
+  osc2.type = 'sine';
+  osc2.frequency.setValueAtTime(freq * 2, when);
+  g2.gain.setValueAtTime(0, when);
+  g2.gain.linearRampToValueAtTime(0.06, when + 0.03);
+  g2.gain.linearRampToValueAtTime(0, when + dur - 0.03);
+  osc2.connect(g2); g2.connect(audioCtx.destination);
+  osc2.start(when); osc2.stop(when + dur);
+
+  osc.connect(gainNode); gainNode.connect(audioCtx.destination);
+  osc.start(when); osc.stop(when + dur);
+}
+
+function scheduler() {
+  while (nextNoteTime < audioCtx.currentTime + 0.3) {
+    const [freq, beats] = SONG[noteIndex % SONG.length];
+    scheduleNote(freq, beats, nextNoteTime);
+    nextNoteTime += beats * BEAT;
+    noteIndex++;
+  }
+  schedulerTimer = setTimeout(scheduler, 100);
+}
+
+function toggleMusic() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+
+  musicPlaying = !musicPlaying;
+  const btn = document.getElementById('music-btn');
+  const label = document.getElementById('music-label');
+  const status = document.getElementById('music-status');
+
+  if (musicPlaying) {
+    noteIndex = 0;
+    nextNoteTime = audioCtx.currentTime + 0.1;
+    scheduler();
+    btn.classList.add('playing');
+    label.textContent = 'Playing ♪';
+    status.textContent = 'Ninna Snehadinda 🎶';
+  } else {
+    clearTimeout(schedulerTimer);
+    btn.classList.remove('playing');
+    label.textContent = 'Play Music';
+    status.textContent = '';
+  }
+}
+
+/* ══ CONFETTI ══ */
+const cc=document.getElementById('confetti-canvas'),cctx=cc.getContext('2d');
+let particles=[];
+function resizeC(){cc.width=innerWidth;cc.height=innerHeight;}
+window.addEventListener('resize',resizeC);resizeC();
+
+function burstConfetti(){
+  for(let i=0;i<130;i++){
+    particles.push({
+      x:innerWidth/2,y:innerHeight/2,
+      vx:(Math.random()-.5)*20,vy:(Math.random()-1.6)*20,
+      r:Math.random()*7+4,
+      color:['#FFB347','#FF6B6B','#FFCBA4','#C850C0','#fff','#FFD700'][Math.floor(Math.random()*6)],
+      rot:Math.random()*360,rotV:(Math.random()-.5)*9,life:1
+    });
+  }
+  animC();
+}
+function animC(){
+  cctx.clearRect(0,0,cc.width,cc.height);
+  particles=particles.filter(p=>p.life>0);
+  particles.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.vx*=.98;
+    p.rot+=p.rotV;p.life-=.016;
+    cctx.save();cctx.globalAlpha=p.life;
+    cctx.translate(p.x,p.y);cctx.rotate(p.rot*Math.PI/180);
+    cctx.fillStyle=p.color;
+    cctx.fillRect(-p.r/2,-p.r/2,p.r,p.r);
+    cctx.restore();
+  });
+  if(particles.length) requestAnimationFrame(animC);
+}
+
+/* ══ WISH CARDS ══ */
+const wishes=[
+  "Kandha no matter what I Love you always ♥",
+  "Nin aa nagu idhyala yesht channag idhe gotha.. Mudduu kano neenu 🥰",
+  "Darling you are the best man I know and you truly deserve the best 🤞",
+  "Ning yavathu helila ansuthe idhuna. Actually idhu birthday antha helthila nange nin eyes andhre sakath ishta gotha 🤭",
+  "And finally to the guy who has always been there for me, Neen ankoladh yela nijja aagli 🤞😚"
+];
+
+let cur=0;
+const track=document.getElementById('card-track');
+const nav=document.getElementById('wish-nav');
+
+wishes.forEach((w,i)=>{
+  const card=document.createElement('div');
+  card.className='wish-card'+(i===0?' active':'');
+  card.textContent=w;
+  track.appendChild(card);
+
+  const dot=document.createElement('button');
+  dot.className='wish-dot'+(i===0?' active':'');
+  dot.setAttribute('aria-label',`Wish ${i+1}`);
+  dot.onclick=()=>goTo(i);
+  nav.appendChild(dot);
+});
+
+function goTo(idx){
+  track.children[cur].classList.remove('active');
+  nav.children[cur].classList.remove('active');
+  cur=idx;
+  track.children[cur].classList.add('active');
+  nav.children[cur].classList.add('active');
+}
+setInterval(()=>goTo((cur+1)%wishes.length),4500);
+
+/* ══ BALLOONS ══ */
+const BALLOONS=['🎈','🎉','🎊','🥳','💛','🌸','⭐','🎀','💖'];
+function sendBalloons(){
+  burstConfetti();
+  for(let i=0;i<14;i++){
+    setTimeout(()=>{
+      const b=document.createElement('div');
+      b.className='balloon';
+      b.textContent=BALLOONS[Math.floor(Math.random()*BALLOONS.length)];
+      b.style.left=Math.random()*92+'vw';
+      const dur=3.5+Math.random()*2.5;
+      b.style.animationDuration=dur+'s';
+      document.body.appendChild(b);
+      setTimeout(()=>b.remove(),dur*1000+200);
+    },i*160);
+  }
+}
+</script>
+</body>
+</html>
